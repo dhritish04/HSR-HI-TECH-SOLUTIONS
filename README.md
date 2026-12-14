@@ -53,6 +53,7 @@ Customers are ranked by exported `churn_probability` descending (with a determin
 │   └── test_optimizer.py
 ├── predict.py                    # Fresh-process CLI scoring script (hard-capped at 400)
 ├── app.py                        # Interactive Streamlit analytics & optimizer dashboard
+├── final_prompt.md               # Record of final implementation & review prompts
 ├── predictions.csv               # 4,000 test predictions (customer_id,churn_probability,contact)
 ├── requirements.txt              # Pinned Python 3.12 dependencies
 ├── .gitattributes
@@ -243,7 +244,7 @@ Across the 7 named cities (`n=401`–`455` on OOT), ROC-AUC ranged from **0.8124
 
 ## AI & Resources Used
 
-- **Tools used:** Antigravity IDE / Gemini AI assistant for data-audit scripting, modular `src/` refactoring, matplotlib figure generation, `pytest` boilerplate, and README drafting; scikit-learn, LightGBM, XGBoost, and pandas official documentation; plus an independent senior-ML-engineer review pass.
+- **Tools used:** Antigravity IDE / Gemini AI assistant for data-audit scripting, modular `src/` refactoring, matplotlib figure generation, `pytest` boilerplate, Streamlit dashboard, and README drafting (exact prompt specifications recorded in [final_prompt.md](final_prompt.md)); scikit-learn, LightGBM, XGBoost, and pandas official documentation; plus an independent senior-ML-engineer review pass.
 - **Verified examples where AI advice was wrong or misleading and how each was caught:**
   1. **Unmatured June training window:** Initial planning proposed training through June 2026 to validate on July–August 2026. Checking `snapshot_date + 60 days <= scoring_date` revealed `2026-06-01 + 60 days = 2026-07-31 > 2026-07-01`, meaning June labels are not matured on July 1. Enforcing `get_matured_training_mask()` created the June gap (`Jan–May -> Jul–Aug`) and capped the final fit at `Jan–Jul`.
   2. **Confounded ticket-note ablation & missing hard CLI cap:** The initial `src/features.py` left `has_ticket_note` inside `STRUCTURED_NUMERIC_BASE` even when `include_text=False` (confounding presence with "no ticket note"), `predict.py` lacked a hard 400-call upper bound when `--max-calls > 400` was passed, and `explain.py` merged note presence with text tokens and did not recompute `has_ticket_note` when permuting `last_ticket_note`. Catching these led to isolating the 3-way ablation (`0.4080` → `0.4885` → `0.5850` PR-AUC), adding `select_production_call_list` capped at `400`, adding the July-only sensitivity check, and implementing joint permutation + separated attributions.
