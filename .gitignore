@@ -1,0 +1,21 @@
+# Raw data files (never commit supplied datasets)
+data/
+*.csv
+!predictions.csv
+!reports/data_audit.csv
+!reports/model_results.csv
+!reports/experiments.csv
+!reports/segment_results.csv
+
+# Python / Jupyter caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
+
+# Assignment brief PDF
+ML_Intern_Assignment_Candidate_Brief.pdf
