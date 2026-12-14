@@ -1,0 +1,86 @@
+[
+  {
+    "customer_id": "NS480582",
+    "snapshot_month": "2026-09-01",
+    "churn_probability": 0.9823,
+    "expected_net_value_inr": 2843.41,
+    "plan_type": "Premium",
+    "contract_type": "month-to-month",
+    "city": "Delhi",
+    "top_risk_attributions": [
+      {
+        "driver": "last_ticket_note = 'Billing dispute - charged twice'",
+        "log_odds_contrib": 2.223
+      },
+      {
+        "driver": "days_since_last_login = 73.0",
+        "log_odds_contrib": 1.993
+      },
+      {
+        "driver": "support_tickets_90d = 3",
+        "log_odds_contrib": 0.545
+      },
+      {
+        "driver": "late_payments_12m = 2",
+        "log_odds_contrib": 0.509
+      }
+    ],
+    "plain_english_explanation": "Customer NS480582 (Delhi, Premium / month-to-month, tenure 20m) has a predicted 60-day churn risk of 98.2% (expected net retention value INR 2,843). Key model risk attributions: last_ticket_note = 'Billing dispute - charged twice'; days_since_last_login = 73.0; support_tickets_90d = 3; late_payments_12m = 2. Suggested outreach: Offer targeted multi-month loyalty discount and annual-plan price lock. (Note: attributions reflect statistical associations in historical snapshots, not proven causal effects.)"
+  },
+  {
+    "customer_id": "NS744148",
+    "snapshot_month": "2026-10-01",
+    "churn_probability": 0.9091,
+    "expected_net_value_inr": 2609.02,
+    "plan_type": "Standard",
+    "contract_type": "month-to-month",
+    "city": "Patna",
+    "top_risk_attributions": [
+      {
+        "driver": "late_payments_12m = 5",
+        "log_odds_contrib": 1.59
+      },
+      {
+        "driver": "support_tickets_90d = 6",
+        "log_odds_contrib": 1.44
+      },
+      {
+        "driver": "outage_hours_90d = 18.5",
+        "log_odds_contrib": 0.821
+      },
+      {
+        "driver": "contract_type = month-to-month",
+        "log_odds_contrib": 0.498
+      }
+    ],
+    "plain_english_explanation": "Customer NS744148 (Patna, Standard / month-to-month, tenure 33m) has a predicted 60-day churn risk of 90.9% (expected net retention value INR 2,609). Key model risk attributions: late_payments_12m = 5; support_tickets_90d = 6; outage_hours_90d = 18.5; contract_type = month-to-month. Suggested outreach: Lead with proactive line diagnostics / router check and service-credit discount for recent instability. (Note: attributions reflect statistical associations in historical snapshots, not proven causal effects.)"
+  },
+  {
+    "customer_id": "NS311868",
+    "snapshot_month": "2026-09-01",
+    "churn_probability": 0.7566,
+    "expected_net_value_inr": 2120.99,
+    "plan_type": "Premium",
+    "contract_type": "month-to-month",
+    "city": "Ranchi",
+    "top_risk_attributions": [
+      {
+        "driver": "last_ticket_note = 'Moving to another city next month'",
+        "log_odds_contrib": 2.328
+      },
+      {
+        "driver": "contract_type = month-to-month",
+        "log_odds_contrib": 0.498
+      },
+      {
+        "driver": "tenure_months = 7.0",
+        "log_odds_contrib": 0.409
+      },
+      {
+        "driver": "autopay = 0.0",
+        "log_odds_contrib": 0.233
+      }
+    ],
+    "plain_english_explanation": "Customer NS311868 (Ranchi, Premium / month-to-month, tenure 7m) has a predicted 60-day churn risk of 75.7% (expected net retention value INR 2,121). Key model risk attributions: last_ticket_note = 'Moving to another city next month'; contract_type = month-to-month; tenure_months = 7.0; autopay = 0.0. Suggested outreach: Offer zero-fee relocation transfer or temporary pause option if moving within service footprint. (Note: attributions reflect statistical associations in historical snapshots, not proven causal effects.)"
+  }
+]
