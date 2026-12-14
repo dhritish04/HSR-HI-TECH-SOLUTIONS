@@ -6,6 +6,7 @@ data/
 !reports/model_results.csv
 !reports/experiments.csv
 !reports/segment_results.csv
+!reports/july_sensitivity.csv
 
 # Python / Jupyter caches
 __pycache__/

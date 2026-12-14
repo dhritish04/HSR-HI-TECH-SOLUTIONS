@@ -56,6 +56,22 @@ def select_call_list(
     return contact
 
 
+def select_production_call_list(
+    probs: np.ndarray,
+    *,
+    requested_max_calls: int = MAX_CALL_BUDGET,
+    min_value: float = 0.0,
+) -> np.ndarray:
+    """Select retention calls while strictly enforcing the global MAX_CALL_BUDGET (400) cap."""
+    p = validate_probabilities(probs)
+    effective_budget = min(
+        MAX_CALL_BUDGET,
+        max(int(requested_max_calls), 0),
+        len(p),
+    )
+    return select_call_list(p, max_calls=effective_budget, min_value=min_value)
+
+
 def compute_expected_net_value(probs: np.ndarray, contact: np.ndarray) -> float:
     """Sum probability-based expected net INR value over contacted customers."""
     p = validate_probabilities(probs)

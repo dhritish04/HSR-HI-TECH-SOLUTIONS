@@ -6,10 +6,15 @@ import argparse
 from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
 
 from src.clean import clean_dataframe
-from src.optimize import MAX_CALL_BUDGET, select_call_list, validate_probabilities
+from src.optimize import (
+    MAX_CALL_BUDGET,
+    select_production_call_list,
+    validate_probabilities,
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -35,7 +40,7 @@ def parse_args() -> argparse.Namespace:
         "--max-calls",
         type=int,
         default=MAX_CALL_BUDGET,
-        help=f"Global retention call budget cap (default: {MAX_CALL_BUDGET}).",
+        help=f"Requested call budget, hard-capped at {MAX_CALL_BUDGET} globally (default: {MAX_CALL_BUDGET}).",
     )
     return parser.parse_args()
 
@@ -51,15 +56,16 @@ def predict_file(
     clean_df = clean_dataframe(raw_df, is_train=False)
 
     model = joblib.load(model_path)
-    probs = validate_probabilities(model.predict_proba(clean_df)[:, 1])
+    raw_probs = validate_probabilities(model.predict_proba(clean_df)[:, 1])
+    # Round before ranking/selection so exported ranks and contact decisions stay 100% consistent
+    exported_probs = np.round(raw_probs, 6)
 
-    effective_budget = min(max(int(max_calls), 0), len(probs))
-    contact = select_call_list(probs, max_calls=effective_budget)
+    contact = select_production_call_list(exported_probs, requested_max_calls=max_calls)
 
     out_df = pd.DataFrame(
         {
             "customer_id": raw_df["customer_id"].astype(str),
-            "churn_probability": probs.round(6),
+            "churn_probability": exported_probs,
             "contact": contact.astype(int),
         }
     )

@@ -11,7 +11,12 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from src.clean import CATEGORICAL_COLUMNS, STRUCTURED_NUMERIC_BASE, TEXT_COLUMN
+from src.clean import (
+    CATEGORICAL_COLUMNS,
+    NOTE_PRESENCE_COLUMN,
+    STRUCTURED_NUMERIC_BASE,
+    TEXT_COLUMN,
+)
 
 CORE_ENGINEERED_NO_CHARGE = [
     "tickets_per_tenure_month",
@@ -68,25 +73,27 @@ def build_preprocessor(
     *,
     feature_mode: str = "engineered",
     include_raw_charge: bool = True,
+    include_note_presence: bool = False,
     include_text: bool = False,
     scale_numeric: bool = True,
 ) -> Pipeline:
-    """Build an unfitted scikit-learn preprocessing Pipeline.
+    """Build an unfitted scikit-learn preprocessing Pipeline with independent feature flags.
 
     Parameters
     ----------
     feature_mode:
-        'basic' (raw cleaned features only, for simple baseline) or 'engineered'.
+        'basic' (raw cleaned structured columns only) or 'engineered'.
     include_raw_charge:
-        Whether to include monthly_charge and charge-derived features. Setting False
-        supports testing robustness against the ~8% test-period price shift.
+        Whether to include monthly_charge and charge-derived ratio features.
+    include_note_presence:
+        Whether to include the binary has_ticket_note availability indicator.
     include_text:
         Whether to include TF-IDF features on last_ticket_note.
     scale_numeric:
         Whether to apply StandardScaler after median imputation.
     """
     if feature_mode == "basic":
-        num_cols = [c for c in STRUCTURED_NUMERIC_BASE if c != "has_ticket_note"]
+        num_cols = list(STRUCTURED_NUMERIC_BASE)
         if include_raw_charge:
             num_cols = num_cols + ["monthly_charge"]
     elif feature_mode == "engineered":
@@ -95,6 +102,9 @@ def build_preprocessor(
             num_cols = num_cols + list(CHARGE_FEATURES)
     else:
         raise ValueError(f"Unsupported feature_mode: {feature_mode}")
+
+    if include_note_presence:
+        num_cols = num_cols + [NOTE_PRESENCE_COLUMN]
 
     num_steps: list[tuple[str, object]] = [
         ("imputer", SimpleImputer(strategy="median", add_indicator=True)),

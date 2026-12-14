@@ -32,34 +32,95 @@ OOT_CALL_FRACTION = 0.10
 
 
 def _build_candidate_specs() -> list[dict[str, object]]:
-    """Define baseline, stronger tree candidates, and structured/text/charge ablations."""
+    """Define baseline, 3-way ticket-note ablations, charge ablations, and tree models."""
     return [
         {
             "experiment_id": "exp_01_baseline_logreg",
             "model_family": "LogisticRegression",
-            "description": "Simple baseline (basic cleaned features, no ticket note)",
+            "description": "Simple baseline (basic cleaned structured features, note-free)",
             "feature_mode": "basic",
             "include_raw_charge": True,
+            "include_note_presence": False,
             "include_text": False,
             "scale_numeric": True,
             "estimator": LogisticRegression(max_iter=1000, C=1.0, random_state=SEED),
         },
+        # --- Controlled 3-way ticket-note ablation (engineered, shift-robust: no raw charge) ---
         {
-            "experiment_id": "exp_02_logreg_structured_eng",
+            "experiment_id": "exp_ablation_A_note_free",
             "model_family": "LogisticRegression",
-            "description": "LogisticRegression (engineered structured features, no ticket note)",
+            "description": "Ablation A: Completely note-free (engineered, no raw charge)",
             "feature_mode": "engineered",
-            "include_raw_charge": True,
+            "include_raw_charge": False,
+            "include_note_presence": False,
             "include_text": False,
             "scale_numeric": True,
             "estimator": LogisticRegression(max_iter=1000, C=0.5, random_state=SEED),
         },
         {
-            "experiment_id": "exp_03_lgbm_structured",
-            "model_family": "LightGBM",
-            "description": "LightGBM (engineered structured features, no ticket note)",
+            "experiment_id": "exp_ablation_B_note_presence_only",
+            "model_family": "LogisticRegression",
+            "description": "Ablation B: Note presence indicator only (engineered, no raw charge)",
+            "feature_mode": "engineered",
+            "include_raw_charge": False,
+            "include_note_presence": True,
+            "include_text": False,
+            "scale_numeric": True,
+            "estimator": LogisticRegression(max_iter=1000, C=0.5, random_state=SEED),
+        },
+        {
+            "experiment_id": "exp_06_logreg_notes_shift_robust",
+            "model_family": "LogisticRegression",
+            "description": "Ablation C (Final): Full ticket features (presence + TF-IDF, no raw charge)",
+            "feature_mode": "engineered",
+            "include_raw_charge": False,
+            "include_note_presence": True,
+            "include_text": True,
+            "scale_numeric": True,
+            "estimator": LogisticRegression(max_iter=1000, C=0.5, random_state=SEED),
+        },
+        # --- Raw-charge ablation counterparts holding ticket features fixed ---
+        {
+            "experiment_id": "exp_ablation_A_with_charge",
+            "model_family": "LogisticRegression",
+            "description": "Note-free + raw charge (charge-shift comparison for Ablation A)",
             "feature_mode": "engineered",
             "include_raw_charge": True,
+            "include_note_presence": False,
+            "include_text": False,
+            "scale_numeric": True,
+            "estimator": LogisticRegression(max_iter=1000, C=0.5, random_state=SEED),
+        },
+        {
+            "experiment_id": "exp_02_logreg_presence_with_charge",
+            "model_family": "LogisticRegression",
+            "description": "Note presence only + raw charge (charge-shift comparison for Ablation B)",
+            "feature_mode": "engineered",
+            "include_raw_charge": True,
+            "include_note_presence": True,
+            "include_text": False,
+            "scale_numeric": True,
+            "estimator": LogisticRegression(max_iter=1000, C=0.5, random_state=SEED),
+        },
+        {
+            "experiment_id": "exp_05_logreg_with_notes",
+            "model_family": "LogisticRegression",
+            "description": "Full ticket features + raw charge (charge-shift comparison for Ablation C)",
+            "feature_mode": "engineered",
+            "include_raw_charge": True,
+            "include_note_presence": True,
+            "include_text": True,
+            "scale_numeric": True,
+            "estimator": LogisticRegression(max_iter=1000, C=0.5, random_state=SEED),
+        },
+        # --- Stronger tree candidates (note-free vs full ticket features) ---
+        {
+            "experiment_id": "exp_03_lgbm_note_free",
+            "model_family": "LightGBM",
+            "description": "LightGBM completely note-free (engineered, no raw charge)",
+            "feature_mode": "engineered",
+            "include_raw_charge": False,
+            "include_note_presence": False,
             "include_text": False,
             "scale_numeric": False,
             "estimator": LGBMClassifier(
@@ -77,11 +138,12 @@ def _build_candidate_specs() -> list[dict[str, object]]:
             ),
         },
         {
-            "experiment_id": "exp_04_xgb_structured",
+            "experiment_id": "exp_04_xgb_note_free",
             "model_family": "XGBoost",
-            "description": "XGBoost (engineered structured features, no ticket note)",
+            "description": "XGBoost completely note-free (engineered, no raw charge)",
             "feature_mode": "engineered",
-            "include_raw_charge": True,
+            "include_raw_charge": False,
+            "include_note_presence": False,
             "include_text": False,
             "scale_numeric": False,
             "estimator": XGBClassifier(
@@ -99,31 +161,12 @@ def _build_candidate_specs() -> list[dict[str, object]]:
             ),
         },
         {
-            "experiment_id": "exp_05_logreg_with_notes",
-            "model_family": "LogisticRegression",
-            "description": "LogisticRegression + TF-IDF ticket notes (with raw charge)",
-            "feature_mode": "engineered",
-            "include_raw_charge": True,
-            "include_text": True,
-            "scale_numeric": True,
-            "estimator": LogisticRegression(max_iter=1000, C=0.5, random_state=SEED),
-        },
-        {
-            "experiment_id": "exp_06_logreg_notes_shift_robust",
-            "model_family": "LogisticRegression",
-            "description": "LogisticRegression + TF-IDF ticket notes (no raw charge/ratio)",
-            "feature_mode": "engineered",
-            "include_raw_charge": False,
-            "include_text": True,
-            "scale_numeric": True,
-            "estimator": LogisticRegression(max_iter=1000, C=0.5, random_state=SEED),
-        },
-        {
             "experiment_id": "exp_07_lgbm_with_notes",
             "model_family": "LightGBM",
-            "description": "LightGBM + TF-IDF ticket notes (with raw charge)",
+            "description": "LightGBM + full ticket features (with raw charge)",
             "feature_mode": "engineered",
             "include_raw_charge": True,
+            "include_note_presence": True,
             "include_text": True,
             "scale_numeric": False,
             "estimator": LGBMClassifier(
@@ -143,9 +186,10 @@ def _build_candidate_specs() -> list[dict[str, object]]:
         {
             "experiment_id": "exp_08_lgbm_notes_shift_robust",
             "model_family": "LightGBM",
-            "description": "LightGBM + TF-IDF ticket notes (no raw charge/ratio)",
+            "description": "LightGBM + full ticket features (no raw charge)",
             "feature_mode": "engineered",
             "include_raw_charge": False,
+            "include_note_presence": True,
             "include_text": True,
             "scale_numeric": False,
             "estimator": LGBMClassifier(
@@ -165,9 +209,10 @@ def _build_candidate_specs() -> list[dict[str, object]]:
         {
             "experiment_id": "exp_09_xgb_notes_shift_robust",
             "model_family": "XGBoost",
-            "description": "XGBoost + TF-IDF ticket notes (no raw charge/ratio)",
+            "description": "XGBoost + full ticket features (no raw charge)",
             "feature_mode": "engineered",
             "include_raw_charge": False,
+            "include_note_presence": True,
             "include_text": True,
             "scale_numeric": False,
             "estimator": XGBClassifier(
@@ -191,6 +236,7 @@ def _make_pipeline(spec: dict[str, object]) -> Pipeline:
     prep = build_preprocessor(
         feature_mode=str(spec["feature_mode"]),
         include_raw_charge=bool(spec["include_raw_charge"]),
+        include_note_presence=bool(spec["include_note_presence"]),
         include_text=bool(spec["include_text"]),
         scale_numeric=bool(spec["scale_numeric"]),
     )
@@ -207,15 +253,14 @@ def run_training() -> None:
     df = clean_dataframe(train_raw, is_train=True)
     test_clean = clean_dataframe(test_raw, is_train=False)
 
-    # Confirm last_ticket_note availability at scoring time in test.csv
     test_note_rate = float((test_clean["has_ticket_note"] == 1.0).mean())
     train_note_rate = float((df["has_ticket_note"] == 1.0).mean())
     print(
         f"Ticket note presence -> Train dedup: {train_note_rate:.2%} | Test: {test_note_rate:.2%} "
-        "(confirmed available at scoring time)."
+        "(snapshot presence observed; per-ticket timestamps unavailable)."
     )
 
-    # Strict chronological validation split enforcing snapshot + 60d <= 2026-07-01
+    # Retrospective OOT model-selection split enforcing snapshot + 60d <= 2026-07-01
     oot_train_mask = get_matured_training_mask(df, OOT_VAL_SCORING_DATE)
     oot_val_mask = df["snapshot_month"] >= OOT_VAL_SCORING_DATE
     gap_mask = (~oot_train_mask) & (~oot_val_mask)
@@ -225,17 +270,16 @@ def run_training() -> None:
     y_tr_oot = tr_oot[TARGET_COLUMN].values
     y_va_oot = va_oot[TARGET_COLUMN].values
 
-    val_budget_10pct = int(round(OOT_CALL_FRACTION * len(va_oot)))  # ~308 for 3,077 rows
+    val_budget_10pct = int(round(OOT_CALL_FRACTION * len(va_oot)))  # 308 for 3,077 rows
     print(
-        f"OOT Model-Selection Split -> Train (matured Jan-May): {len(tr_oot)} | "
-        f"Gap (Jun): {int(gap_mask.sum())} | Val (Jul-Aug): {len(va_oot)} "
+        f"Retrospective OOT Model-Selection Split -> Train (matured Jan-May): {len(tr_oot)} | "
+        f"Gap (Jun): {int(gap_mask.sum())} | Selection Val (Jul-Aug): {len(va_oot)} "
         f"(churn={y_va_oot.mean():.4f}, 10% budget={val_budget_10pct} calls)"
     )
 
     specs = _build_candidate_specs()
     experiment_rows: list[dict[str, object]] = []
     fitted_oot_pipelines: dict[str, Pipeline] = {}
-    oot_probs_map: dict[str, np.ndarray] = {}
 
     for spec in specs:
         exp_id = str(spec["experiment_id"])
@@ -247,21 +291,19 @@ def run_training() -> None:
         probs = pipe.predict_proba(va_oot)[:, 1]
         m_10 = evaluate_model(y_va_oot, probs, max_calls=val_budget_10pct)
         m_400 = evaluate_model(y_va_oot, probs, max_calls=MAX_CALL_BUDGET)
-
-        # Also check mean predicted probability on test.csv to monitor covariate shift
         test_mean_p = float(pipe.predict_proba(test_clean)[:, 1].mean())
 
         fitted_oot_pipelines[exp_id] = pipe
-        oot_probs_map[exp_id] = probs
 
         experiment_rows.append(
             {
                 "experiment_id": exp_id,
                 "model_family": spec["model_family"],
                 "description": spec["description"],
-                "evaluation_set": "Jul-Aug 2026 OOT Model-Selection Set",
+                "evaluation_set": "Jul-Aug 2026 Retrospective OOT Model-Selection Set",
                 "train_window": "2026-01-01..2026-05-01 (n=7487, 60d matured)",
                 "include_raw_charge": spec["include_raw_charge"],
+                "include_note_presence": spec["include_note_presence"],
                 "include_text": spec["include_text"],
                 "calibration": "none",
                 "roc_auc": round(m_10["roc_auc"], 4),
@@ -285,26 +327,31 @@ def run_training() -> None:
 
     exp_df = pd.DataFrame(experiment_rows).sort_values("pr_auc", ascending=False).reset_index(drop=True)
     exp_df.to_csv("reports/experiments.csv", index=False)
-    print("\n=== OOT MODEL-SELECTION RESULTS (JUL-AUG 2026, 10% BUDGET = 308 CALLS) ===")
+
+    print("\n=== RETROSPECTIVE OOT MODEL-SELECTION RESULTS (JUL-AUG 2026, K=308) ===")
     cols_show = [
-        "experiment_id", "roc_auc", "pr_auc", "brier_score",
-        "precision_at_10pct", "recall_at_10pct", "label_net_10pct_inr",
-        "oot_mean_pred_p", "test_mean_pred_p",
+        "experiment_id", "include_note_presence", "include_text", "include_raw_charge",
+        "roc_auc", "pr_auc", "brier_score", "precision_at_10pct", "label_net_10pct_inr", "test_mean_pred_p",
     ]
     print(exp_df[cols_show].to_string(index=False))
 
-    # Select top candidate from each shift-robust family and check earlier-OOF calibration
-    best_exp_id = str(exp_df.iloc[0]["experiment_id"])
-    # Prefer shift-robust variant when within 0.001 PR-AUC of raw-charge variant
+    # Controlled 3-way ticket-note ablation printout
+    ablation_ids = [
+        "exp_ablation_A_note_free",
+        "exp_ablation_B_note_presence_only",
+        "exp_06_logreg_notes_shift_robust",
+    ]
+    print("\n=== CONTROLLED 3-WAY SUPPORT-TICKET ABLATION (LOGREG, NO RAW CHARGE) ===")
+    print(exp_df[exp_df["experiment_id"].isin(ablation_ids)].sort_values("pr_auc")[cols_show].to_string(index=False))
+
+    # Select best shift-robust candidate on OOT selection set
     top_pr = float(exp_df.iloc[0]["pr_auc"])
     robust_cands = exp_df[(~exp_df["include_raw_charge"]) & (exp_df["pr_auc"] >= top_pr - 0.002)]
-    if len(robust_cands) > 0:
-        best_exp_id = str(robust_cands.iloc[0]["experiment_id"])
-
+    best_exp_id = str(robust_cands.iloc[0]["experiment_id"]) if len(robust_cands) > 0 else str(exp_df.iloc[0]["experiment_id"])
     best_spec = next(s for s in specs if s["experiment_id"] == best_exp_id)
-    print(f"\nSelected best architecture on OOT selection set: {best_exp_id}")
+    print(f"\nSelected architecture on Jul-Aug OOT selection set: {best_exp_id}")
 
-    # Calibration check: fit calibrators strictly on earlier matured OOF (Apr & May inside Jan-May)
+    # Earlier-OOF calibration check (Apr-May within Jan-May, completely separated from Jul-Aug)
     oof_p, oof_y = collect_matured_oof_predictions(
         _make_pipeline(best_spec),
         tr_oot,
@@ -339,10 +386,8 @@ def run_training() -> None:
     cal_df = pd.DataFrame(cal_results)
     print("\n=== CALIBRATION COMPARISON ON JUL-AUG OOT SELECTION SET ===")
     print(cal_df.to_string(index=False))
-
     plot_reliability_diagram(y_va_oot, cal_probs_plot, "reports/figures/07_calibration_reliability.png")
 
-    # Retain calibration only if it improves Brier without degrading label net value or PR-AUC
     uncal_row = cal_df[cal_df["calibration"] == "none"].iloc[0]
     best_cal_method = "none"
     best_brier = float(uncal_row["brier_score"])
@@ -355,11 +400,56 @@ def run_training() -> None:
             best_cal_method = str(row["calibration"])
     print(f"Final calibration decision: '{best_cal_method}'")
 
-    # Save concise model_results.csv (baseline vs core stronger vs final + calibration)
+    # --- July-only selection sensitivity analysis (Jul outcomes mature Aug 30 <= Sep 1) ---
+    jul_df = df[df["snapshot_month"] == "2026-07-01"].reset_index(drop=True)
+    aug_df = df[df["snapshot_month"] == "2026-08-01"].reset_index(drop=True)
+    jul_budget = int(round(OOT_CALL_FRACTION * len(jul_df)))
+    aug_budget = int(round(OOT_CALL_FRACTION * len(aug_df)))
+
+    sens_ids = [
+        "exp_ablation_A_note_free",
+        "exp_ablation_B_note_presence_only",
+        "exp_06_logreg_notes_shift_robust",
+        "exp_08_lgbm_notes_shift_robust",
+        "exp_09_xgb_notes_shift_robust",
+    ]
+    sens_rows: list[dict[str, object]] = []
+    for eid in sens_ids:
+        p_jul = fitted_oot_pipelines[eid].predict_proba(jul_df)[:, 1]
+        p_aug = fitted_oot_pipelines[eid].predict_proba(aug_df)[:, 1]
+        mj = evaluate_model(jul_df[TARGET_COLUMN].values, p_jul, max_calls=jul_budget)
+        ma = evaluate_model(aug_df[TARGET_COLUMN].values, p_aug, max_calls=aug_budget)
+        sens_rows.append(
+            {
+                "experiment_id": eid,
+                "jul_rows": len(jul_df),
+                "jul_budget_10pct": jul_budget,
+                "jul_roc_auc": round(mj["roc_auc"], 4),
+                "jul_pr_auc": round(mj["pr_auc"], 4),
+                "jul_brier": round(mj["brier_score"], 4),
+                "jul_prec_at_10pct": round(mj["precision_at_k"], 4),
+                "jul_label_net_inr": round(mj["label_net_inr"], 2),
+                "aug_rows": len(aug_df),
+                "aug_budget_10pct": aug_budget,
+                "aug_roc_auc": round(ma["roc_auc"], 4),
+                "aug_pr_auc": round(ma["pr_auc"], 4),
+                "aug_brier": round(ma["brier_score"], 4),
+                "aug_prec_at_10pct": round(ma["precision_at_k"], 4),
+                "aug_label_net_inr": round(ma["label_net_inr"], 2),
+            }
+        )
+    sens_df = pd.DataFrame(sens_rows).sort_values("jul_pr_auc", ascending=False).reset_index(drop=True)
+    sens_df.to_csv("reports/july_sensitivity.csv", index=False)
+    print("\n=== JULY-ONLY SELECTION SENSITIVITY (+ RETROSPECTIVE AUGUST CHECK) ===")
+    print(sens_df[["experiment_id", "jul_roc_auc", "jul_pr_auc", "jul_prec_at_10pct", "aug_roc_auc", "aug_pr_auc", "aug_prec_at_10pct"]].to_string(index=False))
+
+    # Save concise model_results.csv (baseline, 3-way ablation, and stronger tree families)
     summary_ids = [
         "exp_01_baseline_logreg",
-        "exp_03_lgbm_structured",
-        "exp_04_xgb_structured",
+        "exp_ablation_A_note_free",
+        "exp_ablation_B_note_presence_only",
+        "exp_03_lgbm_note_free",
+        "exp_04_xgb_note_free",
         "exp_08_lgbm_notes_shift_robust",
         "exp_09_xgb_notes_shift_robust",
         best_exp_id,
@@ -369,13 +459,13 @@ def run_training() -> None:
     model_results = exp_df[exp_df["experiment_id"].isin(ordered_ids)].copy()
     model_results.to_csv("reports/model_results.csv", index=False)
 
-    # Save OOT validation predictions for downstream optimization & segment analysis
+    # Save git-ignored OOT validation predictions for downstream curve/segment analysis
     final_oot_wrapped = PostHocCalibratedModel(base_oot, method=best_cal_method).fit_calibrator(oof_p, oof_y)
     oot_val_preds = va_oot[["customer_id", "snapshot_month", "city", "age", "plan_type", "contract_type", TARGET_COLUMN]].copy()
     oot_val_preds["churn_probability"] = final_oot_wrapped.predict_proba(va_oot)[:, 1]
     joblib.dump(oot_val_preds, "models/oot_val_predictions.joblib")
 
-    # Fit final production model strictly on matured snapshots as of 2026-09-01 (Jan-Jul 2026)
+    # Fit final production model on all snapshots matured by 2026-09-01 (Jan-Jul 2026, n=10,456)
     final_train_mask = get_matured_training_mask(df, TEST_SCORING_DATE)
     final_train_df = df.loc[final_train_mask].reset_index(drop=True)
     final_base_pipe = _make_pipeline(best_spec)
@@ -400,20 +490,23 @@ def run_training() -> None:
         "model_family": best_spec["model_family"],
         "description": best_spec["description"],
         "include_raw_charge": best_spec["include_raw_charge"],
+        "include_note_presence": best_spec["include_note_presence"],
         "include_text": best_spec["include_text"],
         "calibration_method": best_cal_method,
         "seed": SEED,
         "final_scoring_cutoff": TEST_SCORING_DATE,
         "final_train_months": sorted(final_train_df["snapshot_month"].unique().tolist()),
         "final_train_rows": int(len(final_train_df)),
+        "oot_selection_protocol": "Retrospective offline OOT model selection on Jul-Aug 2026 (August labels mature Sep 30; final fit uses Jan-Jul matured by Sep 1).",
         "oot_selection_months": ["2026-07-01", "2026-08-01"],
         "oot_selection_rows": int(len(va_oot)),
+        "july_sensitivity_winner": str(sens_df.iloc[0]["experiment_id"]),
         "artifact_size_mb": round(size_mb, 4),
         "oot_metrics": cal_df[cal_df["calibration"] == best_cal_method].iloc[0].to_dict(),
         "calibration_comparison": cal_results,
     }
     Path("models/model_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    print(f"\nSaved {artifact_path} ({size_mb:.3f} MB) trained on Jan-Jul ({len(final_train_df)} matured rows).")
+    print(f"\nSaved {artifact_path} ({size_mb:.4f} MB) trained on Jan-Jul ({len(final_train_df)} matured rows).")
 
 
 if __name__ == "__main__":

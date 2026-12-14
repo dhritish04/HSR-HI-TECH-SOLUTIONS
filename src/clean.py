@@ -40,8 +40,9 @@ STRUCTURED_NUMERIC_BASE = [
     "late_payments_12m",
     "data_usage_gb",
     "days_since_last_login",
-    "has_ticket_note",
 ]
+
+NOTE_PRESENCE_COLUMN = "has_ticket_note"
 
 CATEGORICAL_COLUMNS = [
     "city",
