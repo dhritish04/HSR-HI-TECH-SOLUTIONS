@@ -1,0 +1,16 @@
+issue,raw_train_count,dedup_train_count,test_count,handling,justification
+Total rows,12180,12000,4000,Schema verified,"Train 21 cols, Test 20 cols"
+Exact duplicate rows,180,0,0,Drop in train only,Prevents train/val inflation; never drop test rows
+"Duplicate (customer_id, snapshot_month)",180,0,0,Resolved by dedup,"All remaining (id, month) pairs are unique"
+Target leakage: final_bill_amount non-null,2255,2225,0,Exclude unconditionally,"Present for 100% of churners, 0% non-churners, 0 in test"
+Target leakage: retention_offer_sent == 1,2279,2248,0,Exclude unconditionally,"Logged on cancel inquiry; ~86.6% churn in train, 0 in test"
+Missing city,354,349,127,Map to 'Unknown',Preserves missingness cleanly without dropping rows
+Non-canonical city casing,1610,1585,561,Strip & Title Case,Collapses 21 raw variants to 7 canonical cities
+"Non-Y/N autopay encodings (yes/no, 1/0)",3091,3036,1050,Map to binary 1.0/0.0,"Standardizes Y/N, yes/no, and 1/0 to numeric binary"
+Missing age (NaN),744,724,226,Train median + indicator,Fitted on training split only
+"Invalid sentinel age (<18 or >100: 0, 999)",135,131,41,"Replace with NaN, then impute",Valid adult ages span 18-69; 0 and 999 are sentinels
+Negative tenure_months,136,133,34,Recompute from dates,abs(tenure) matches calendar months in ~97% of cases
+Missing avg_speed_mbps,482,473,131,Train median + indicator,Fitted on training split only
+Missing data_usage_gb,243,236,77,Train median + indicator,Fitted on training split only
+Missing last_ticket_note,8357,8240,2698,Empty string + has_note flag,Available in 32.55% of test rows (31.39% raw train); tested via ablation
+Overlapping customer_id (train vs test),50,50,50,Exclude customer_id,0/50 share signup_date -> random ID collisions
