@@ -17,5 +17,6 @@ __pycache__/
 venv/
 .DS_Store
 
-# Assignment brief PDF
+# Assignment brief PDF & intermediate validation predictions with IDs
 ML_Intern_Assignment_Candidate_Brief.pdf
+models/oot_val_predictions.joblib

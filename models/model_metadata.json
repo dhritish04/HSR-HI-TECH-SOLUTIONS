@@ -1,0 +1,72 @@
+{
+  "selected_experiment_id": "exp_06_logreg_notes_shift_robust",
+  "model_family": "LogisticRegression",
+  "description": "LogisticRegression + TF-IDF ticket notes (no raw charge/ratio)",
+  "include_raw_charge": false,
+  "include_text": true,
+  "calibration_method": "none",
+  "seed": 42,
+  "final_scoring_cutoff": "2026-09-01",
+  "final_train_months": [
+    "2026-01-01",
+    "2026-02-01",
+    "2026-03-01",
+    "2026-04-01",
+    "2026-05-01",
+    "2026-06-01",
+    "2026-07-01"
+  ],
+  "final_train_rows": 10456,
+  "oot_selection_months": [
+    "2026-07-01",
+    "2026-08-01"
+  ],
+  "oot_selection_rows": 3077,
+  "artifact_size_mb": 0.0045,
+  "oot_metrics": {
+    "experiment_id": "exp_06_logreg_notes_shift_robust",
+    "calibration": "none",
+    "roc_auc": 0.8308,
+    "pr_auc": 0.585,
+    "brier_score": 0.1045,
+    "calls_made_10pct": 308,
+    "precision_at_10pct": 0.6753,
+    "expected_net_10pct_inr": 630543.33,
+    "label_net_10pct_inr": 573200.0
+  },
+  "calibration_comparison": [
+    {
+      "experiment_id": "exp_06_logreg_notes_shift_robust",
+      "calibration": "none",
+      "roc_auc": 0.8308,
+      "pr_auc": 0.585,
+      "brier_score": 0.1045,
+      "calls_made_10pct": 308,
+      "precision_at_10pct": 0.6753,
+      "expected_net_10pct_inr": 630543.33,
+      "label_net_10pct_inr": 573200.0
+    },
+    {
+      "experiment_id": "exp_06_logreg_notes_shift_robust",
+      "calibration": "platt",
+      "roc_auc": 0.8308,
+      "pr_auc": 0.585,
+      "brier_score": 0.1049,
+      "calls_made_10pct": 308,
+      "precision_at_10pct": 0.6753,
+      "expected_net_10pct_inr": 654042.47,
+      "label_net_10pct_inr": 573200.0
+    },
+    {
+      "experiment_id": "exp_06_logreg_notes_shift_robust",
+      "calibration": "isotonic",
+      "roc_auc": 0.8275,
+      "pr_auc": 0.5582,
+      "brier_score": 0.1069,
+      "calls_made_10pct": 308,
+      "precision_at_10pct": 0.6688,
+      "expected_net_10pct_inr": 680902.6,
+      "label_net_10pct_inr": 566800.0
+    }
+  ]
+}
