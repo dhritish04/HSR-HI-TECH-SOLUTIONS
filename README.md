@@ -52,6 +52,7 @@ Customers are ranked by exported `churn_probability` descending (with a determin
 │   ├── test_cleaning.py
 │   └── test_optimizer.py
 ├── predict.py                    # Fresh-process CLI scoring script (hard-capped at 400)
+├── app.py                        # Interactive Streamlit analytics & optimizer dashboard
 ├── predictions.csv               # 4,000 test predictions (customer_id,churn_probability,contact)
 ├── requirements.txt              # Pinned Python 3.12 dependencies
 ├── .gitattributes
@@ -77,6 +78,7 @@ python predict.py --input data/test.csv --output predictions.csv
 python -m src.explain
 python -m pytest -v
 python -m nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb
+streamlit run app.py
 ```
 
 *Note on `predict.py` call budget:* `select_production_call_list` enforces `min(400, max(int(max_calls), 0), len(probs))`, so final inference can never emit more than 400 contacts even if a larger `--max-calls` is requested, and gracefully caps at `len(probs)` on smaller conforming CSVs.
@@ -233,8 +235,8 @@ Across the 7 named cities (`n=401`–`455` on OOT), ROC-AUC ranged from **0.8124
 ## 9. Limitations, Bonus Status & Next Steps
 
 - **Limitations:** Ticket timestamps are unavailable; test labels after the ~8% price hike are unobserved; and the 40% retention uplift / ₹8,000 margin assumptions are uniform across plans.
-- **Bonus tasks completed:** 3-way ticket-note ablation, earlier-OOF calibration + reliability plot (`07_calibration_reliability.png`), `10` passing `pytest` unit tests, city/age segment check, and CSV experiment log.
-- **Bonus tasks not implemented:** Streamlit dashboard (`streamlit` not installed in environment), FastAPI, Docker.
+- **Bonus tasks completed:** 3-way ticket-note ablation, earlier-OOF calibration + reliability plot (`07_calibration_reliability.png`), `10` passing `pytest` unit tests, city/age segment check, CSV experiment log, and interactive Streamlit dashboard (`app.py`, run via `streamlit run app.py`).
+- **Bonus tasks not implemented:** FastAPI, Docker.
 - **Next steps:** Audit CRM ticket logging timestamps in production and run a randomized holdout A/B test on called high-risk customers to measure true heterogeneous retention uplift.
 
 ---
