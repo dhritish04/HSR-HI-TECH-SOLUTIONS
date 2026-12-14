@@ -1,0 +1,6 @@
+experiment_id,jul_rows,jul_budget_10pct,jul_roc_auc,jul_pr_auc,jul_brier,jul_prec_at_10pct,jul_label_net_inr,aug_rows,aug_budget_10pct,aug_roc_auc,aug_pr_auc,aug_brier,aug_prec_at_10pct,aug_label_net_inr
+exp_06_logreg_notes_shift_robust,1533,153,0.8365,0.5906,0.0948,0.6667,280500.0,1544,154,0.8263,0.5844,0.1141,0.7013,299400.0
+exp_09_xgb_notes_shift_robust,1533,153,0.8312,0.5744,0.0978,0.634,264500.0,1544,154,0.8177,0.5572,0.1156,0.7078,302600.0
+exp_08_lgbm_notes_shift_robust,1533,153,0.8309,0.5722,0.0979,0.634,264500.0,1544,154,0.8166,0.5545,0.1164,0.6818,289800.0
+exp_ablation_B_note_presence_only,1533,153,0.8015,0.4774,0.1083,0.5752,235700.0,1544,154,0.7905,0.5015,0.1263,0.6169,257800.0
+exp_ablation_A_note_free,1533,153,0.7617,0.398,0.1162,0.4837,190900.0,1544,154,0.7565,0.4224,0.1343,0.513,206600.0

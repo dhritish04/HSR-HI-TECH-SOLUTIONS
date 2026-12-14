@@ -1,8 +1,9 @@
 {
   "selected_experiment_id": "exp_06_logreg_notes_shift_robust",
   "model_family": "LogisticRegression",
-  "description": "LogisticRegression + TF-IDF ticket notes (no raw charge/ratio)",
+  "description": "Ablation C (Final): Full ticket features (presence + TF-IDF, no raw charge)",
   "include_raw_charge": false,
+  "include_note_presence": true,
   "include_text": true,
   "calibration_method": "none",
   "seed": 42,
@@ -17,11 +18,13 @@
     "2026-07-01"
   ],
   "final_train_rows": 10456,
+  "oot_selection_protocol": "Retrospective offline OOT model selection on Jul-Aug 2026 (August labels mature Sep 30; final fit uses Jan-Jul matured by Sep 1).",
   "oot_selection_months": [
     "2026-07-01",
     "2026-08-01"
   ],
   "oot_selection_rows": 3077,
+  "july_sensitivity_winner": "exp_06_logreg_notes_shift_robust",
   "artifact_size_mb": 0.0045,
   "oot_metrics": {
     "experiment_id": "exp_06_logreg_notes_shift_robust",
