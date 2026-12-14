@@ -25,6 +25,10 @@ from src.optimize import (
 
 HISTORICAL_TRAIN_CHURN_RATE = 2225 / 12000  # 0.1854166... (deduplicated Jan-Aug train)
 
+CHART_BG = "#E8F0FC"
+AXIS_COLOR = "#1E3A8A"
+GRID_COLOR = "#C7D7F0"
+
 st.set_page_config(
     page_title="ChurnGuard — NetSwift Retention Analytics",
     page_icon="CG",
@@ -32,22 +36,82 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Restrained analytics styling
+# Colorful analytics styling (no stark black or plain white)
 st.markdown(
     """
     <style>
-    .block-container { padding-top: 1.4rem; padding-bottom: 2rem; }
-    div[data-testid="stMetric"] {
-        background-color: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 12px 16px;
+    .stApp {
+        background: linear-gradient(180deg, #EDF3FC 0%, #E7F5F2 100%);
+        color: #1B2A4A;
     }
-    .cg-caption { color: #475569; font-size: 0.88rem; }
+    .block-container { padding-top: 1.2rem; padding-bottom: 2rem; }
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #DCE7F9 0%, #D4EFEA 100%);
+        border-right: 2px solid #93C5FD;
+    }
+    .cg-hero {
+        background: linear-gradient(135deg, #1E3A8A 0%, #0F766E 65%, #0D9488 100%);
+        padding: 1.1rem 1.4rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 14px rgba(30, 58, 138, 0.16);
+    }
+    .cg-hero h1 {
+        color: #FEF9C3;
+        margin: 0;
+        font-size: 1.9rem;
+        font-weight: 700;
+    }
+    .cg-hero p {
+        color: #CCFBF1;
+        margin: 0.25rem 0 0 0;
+        font-size: 0.92rem;
+    }
+    div[data-testid="stMetric"] {
+        background: linear-gradient(135deg, #E0ECFF 0%, #DCFCE7 100%);
+        border: 1px solid #93C5FD;
+        border-left: 5px solid #0D9488;
+        border-radius: 10px;
+        padding: 12px 16px;
+        box-shadow: 0 2px 6px rgba(15, 118, 110, 0.08);
+    }
+    div[data-testid="stMetric"]:nth-of-type(2) { border-left-color: #2563EB; }
+    div[data-testid="stMetric"]:nth-of-type(3) { border-left-color: #D97706; }
+    div[data-testid="stMetric"]:nth-of-type(4) { border-left-color: #7C3AED; }
+    div[data-testid="stMetric"]:nth-of-type(5) { border-left-color: #E11D48; }
+    div[data-testid="stMetricLabel"] { color: #1E3A8A !important; font-weight: 600; }
+    div[data-testid="stMetricValue"] { color: #0F172A !important; }
+    h2, h3, h4 { color: #1E3A8A !important; }
+    .cg-pill {
+        display: inline-block;
+        background: #DBEAFE;
+        color: #1E40AF;
+        border: 1px solid #93C5FD;
+        border-radius: 999px;
+        padding: 0.2rem 0.7rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+
+def _style_chart(chart: alt.Chart) -> alt.Chart:
+    """Apply cohesive colorful background and navy/slate axis styling to Altair charts."""
+    return (
+        chart.configure(background=CHART_BG)
+        .configure_view(fill=CHART_BG, stroke="#93C5FD", strokeWidth=1)
+        .configure_axis(
+            labelColor=AXIS_COLOR,
+            titleColor=AXIS_COLOR,
+            gridColor=GRID_COLOR,
+            domainColor="#64748B",
+        )
+        .configure_legend(labelColor=AXIS_COLOR, titleColor=AXIS_COLOR)
+    )
 
 
 @st.cache_data
@@ -210,13 +274,13 @@ def render_overview(data: dict[str, object]) -> None:
         )
         hist = (
             alt.Chart(hist_df)
-            .mark_bar(opacity=0.88)
+            .mark_bar(opacity=0.90)
             .encode(
                 x=alt.X("churn_probability:Q", bin=alt.Bin(maxbins=35), title="Predicted 60-Day Churn Probability"),
                 y=alt.Y("count():Q", title="Customers"),
                 color=alt.Color(
                     "Decision:N",
-                    scale=alt.Scale(domain=["Contact (Top 400)", "Skip"], range=["#c0392b", "#64748b"]),
+                    scale=alt.Scale(domain=["Contact (Top 400)", "Skip"], range=["#E11D48", "#2563EB"]),
                 ),
                 tooltip=["Decision:N", "count():Q"],
             )
@@ -224,20 +288,28 @@ def render_overview(data: dict[str, object]) -> None:
         )
         rules_df = pd.DataFrame(
             [
-                {"x": BREAK_EVEN_PROB, "label": "Break-even (0.094)"},
-                {"x": cutoff_p, "label": f"400-call cutoff ({cutoff_p:.3f})"},
+                {"x": BREAK_EVEN_PROB, "Threshold": "Break-even (0.094)", "col": "#D97706"},
+                {"x": cutoff_p, "Threshold": f"400-call cutoff ({cutoff_p:.3f})", "col": "#7C3AED"},
             ]
         )
-        rules = alt.Chart(rules_df).mark_rule(strokeDash=[5, 4], size=2, color="#0f172a").encode(x="x:Q")
-        st.altair_chart(hist + rules, width="stretch")
+        rules = alt.Chart(rules_df).mark_rule(strokeDash=[5, 4], size=2.5).encode(
+            x="x:Q",
+            color=alt.Color("col:N", scale=None),
+        )
+        st.altair_chart(_style_chart(hist + rules), width="stretch")
 
     with right:
         st.markdown("#### Active Production Model Summary")
         st.markdown(
             f"""
-            - **Selected Model:** `{meta['selected_experiment_id']}` ({meta['model_family']})
+            <span class="cg-pill">Model: {meta['selected_experiment_id']}</span>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            f"""
+            - **Model Family:** `{meta['model_family']}` (`calibration = {meta['calibration_method']}`)
             - **Final Training Window:** `2026-01-01` to `2026-07-01` (**{meta['final_train_rows']:,}** matured rows)
-            - **Calibration:** `{meta['calibration_method']}` (retained after Apr–May OOF check)
             - **Jul–Aug OOT ROC-AUC / PR-AUC:** `{meta['oot_metrics']['roc_auc']:.4f}` / `{meta['oot_metrics']['pr_auc']:.4f}`
             - **Jul–Aug OOT Prec@308 / Brier:** `{meta['oot_metrics']['precision_at_10pct']:.4f}` / `{meta['oot_metrics']['brier_score']:.4f}`
             - **Eligible Above Break-Even (`p > 0.09375`):** `{(probs > BREAK_EVEN_PROB).sum():,}` / `{len(probs):,}`
@@ -254,6 +326,25 @@ def render_overview(data: dict[str, object]) -> None:
                 .sort_values("mean_prob", ascending=False)
             )
             by_plan["mean_prob"] = by_plan["mean_prob"].round(4)
+            plan_chart = (
+                alt.Chart(by_plan)
+                .mark_bar(cornerRadiusTopLeft=5, cornerRadiusTopRight=5)
+                .encode(
+                    x=alt.X("plan_type:N", sort="-y", title="Plan Type"),
+                    y=alt.Y("mean_prob:Q", title="Mean Predicted Churn Risk"),
+                    color=alt.Color(
+                        "plan_type:N",
+                        scale=alt.Scale(
+                            domain=["Business", "Premium", "Standard", "Basic"],
+                            range=["#E11D48", "#7C3AED", "#0D9488", "#2563EB"],
+                        ),
+                        legend=None,
+                    ),
+                    tooltip=["plan_type:N", "customers:Q", "mean_prob:Q", "calls:Q"],
+                )
+                .properties(height=230)
+            )
+            st.altair_chart(_style_chart(plan_chart), width="stretch")
             st.dataframe(by_plan, width="stretch", hide_index=True)
         with s2:
             by_month = (
@@ -261,6 +352,28 @@ def render_overview(data: dict[str, object]) -> None:
                 .agg(customers=("customer_id", "count"), mean_prob=("churn_probability", "mean"), calls=("contact", "sum"))
             )
             by_month["mean_prob"] = by_month["mean_prob"].round(4)
+            by_contract = (
+                merged.groupby("contract_type", as_index=False)
+                .agg(customers=("customer_id", "count"), mean_prob=("churn_probability", "mean"), calls=("contact", "sum"))
+                .sort_values("mean_prob", ascending=False)
+            )
+            by_contract["mean_prob"] = by_contract["mean_prob"].round(4)
+            contract_chart = (
+                alt.Chart(by_contract)
+                .mark_bar(cornerRadiusTopLeft=5, cornerRadiusTopRight=5)
+                .encode(
+                    x=alt.X("contract_type:N", sort="-y", title="Contract Type"),
+                    y=alt.Y("mean_prob:Q", title="Mean Predicted Churn Risk"),
+                    color=alt.Color(
+                        "contract_type:N",
+                        scale=alt.Scale(domain=["month-to-month", "annual"], range=["#D97706", "#059669"]),
+                        legend=None,
+                    ),
+                    tooltip=["contract_type:N", "customers:Q", "mean_prob:Q", "calls:Q"],
+                )
+                .properties(height=230)
+            )
+            st.altair_chart(_style_chart(contract_chart), width="stretch")
             st.dataframe(by_month, width="stretch", hide_index=True)
 
 
@@ -296,6 +409,25 @@ def render_model_analytics(data: dict[str, object]) -> None:
             "label_net_10pct_inr",
         ]
     ]
+    abl_bar = (
+        alt.Chart(abl_view)
+        .mark_bar(cornerRadiusTopRight=5, cornerRadiusBottomRight=5)
+        .encode(
+            x=alt.X("pr_auc:Q", title="Jul–Aug OOT PR-AUC (Average Precision)", scale=alt.Scale(domain=[0, 0.7])),
+            y=alt.Y("experiment_id:N", sort=abl_view["experiment_id"].tolist(), title="Ablation Stage"),
+            color=alt.Color(
+                "experiment_id:N",
+                scale=alt.Scale(
+                    domain=abl_view["experiment_id"].tolist(),
+                    range=["#D97706", "#2563EB", "#0D9488"],
+                ),
+                legend=None,
+            ),
+            tooltip=["experiment_id:N", "roc_auc:Q", "pr_auc:Q", "precision_at_10pct:Q", "label_net_10pct_inr:Q"],
+        )
+        .properties(height=165)
+    )
+    st.altair_chart(_style_chart(abl_bar), width="stretch")
     st.dataframe(abl_view, width="stretch", hide_index=True)
     st.caption(
         "As-of assumption: Ticket timestamps are absent in the dataset; keeping `exp_06` follows the brief's "
@@ -412,20 +544,20 @@ def render_customer_intelligence(data: dict[str, object]) -> None:
         attr_df = _compute_row_attributions(model, mean_ref, feat_names, row_df)
         chart = (
             alt.Chart(attr_df)
-            .mark_bar()
+            .mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4)
             .encode(
                 x=alt.X("log_odds_contribution:Q", title="Centered Log-Odds Attribution (+ increases risk)"),
                 y=alt.Y("feature:N", sort="-x", title="Feature / Observed Value"),
                 color=alt.condition(
                     alt.datum.log_odds_contribution > 0,
-                    alt.value("#c0392b"),
-                    alt.value("#16a085"),
+                    alt.value("#E11D48"),
+                    alt.value("#059669"),
                 ),
                 tooltip=["feature:N", "log_odds_contribution:Q"],
             )
             .properties(height=300)
         )
-        st.altair_chart(chart, width="stretch")
+        st.altair_chart(_style_chart(chart), width="stretch")
 
 
 def render_retention_optimizer(data: dict[str, object]) -> None:
@@ -461,7 +593,6 @@ def render_retention_optimizer(data: dict[str, object]) -> None:
         "Actual Sep–Oct test churn prevalence and retention profit are unobserved."
     )
 
-    # Interactive curve across 0..400 using exact shared optimizer
     ks = list(range(0, MAX_CALL_BUDGET + 1, 20))
     curve_rows = []
     for k in ks:
@@ -484,7 +615,7 @@ def render_retention_optimizer(data: dict[str, object]) -> None:
     curve_df = pd.DataFrame(curve_rows)
     line = (
         alt.Chart(curve_df)
-        .mark_line(strokeWidth=2.5)
+        .mark_line(strokeWidth=3.0)
         .encode(
             x=alt.X("calls:Q", title="Global Call Budget (K <= 400)"),
             y=alt.Y("net_inr:Q", title="Estimated Expected Net Value (INR)"),
@@ -492,7 +623,7 @@ def render_retention_optimizer(data: dict[str, object]) -> None:
                 "Strategy:N",
                 scale=alt.Scale(
                     domain=["ChurnGuard Optimizer (Model-Est.)", "Random Calling (18.54% Hist. Assumption)"],
-                    range=["#1f77b4", "#64748b"],
+                    range=["#0D9488", "#D97706"],
                 ),
             ),
             tooltip=["calls:Q", "Strategy:N", "net_inr:Q"],
@@ -500,9 +631,9 @@ def render_retention_optimizer(data: dict[str, object]) -> None:
         .properties(height=320)
     )
     sel_pt = alt.Chart(pd.DataFrame([{"calls": n_selected, "net_inr": exp_net}])).mark_point(
-        size=100, color="#c0392b", filled=True
+        size=130, color="#E11D48", filled=True
     ).encode(x="calls:Q", y="net_inr:Q")
-    st.altair_chart(line + sel_pt, width="stretch")
+    st.altair_chart(_style_chart(line + sel_pt), width="stretch")
 
     export_df = merged.copy()
     export_df["selected_at_budget"] = sim_contact
@@ -521,9 +652,13 @@ def render_retention_optimizer(data: dict[str, object]) -> None:
 
 
 def main() -> None:
-    st.title("ChurnGuard — NetSwift Retention Analytics")
     st.markdown(
-        '<p class="cg-caption">HSR Hi-Tech Solutions ML Intern Assignment · Shift-Robust Logistic Regression + TF-IDF · 60-Day Label Maturation</p>',
+        """
+        <div class="cg-hero">
+            <h1>ChurnGuard — NetSwift Retention Analytics</h1>
+            <p>HSR Hi-Tech Solutions ML Intern Assignment · Shift-Robust Logistic Regression + TF-IDF · 60-Day Label Maturation</p>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 
